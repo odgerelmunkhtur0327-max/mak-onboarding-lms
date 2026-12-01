@@ -63,12 +63,22 @@ export default function App() {
   const [, setRefresh] = useState(0)
 
   useEffect(() => {
-    store.init().then(() => {
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
       const u = store.currentUser()
       setUser(u)
       setScreen(u ? (u.role === 'admin' ? { kind: 'admin' } : { kind: 'user-home' }) : { kind: 'login' })
       setReady(true)
+    }
+    // Supabase унтарсан (paused) үед апп гацахаас сэргийлж 12 секундийн дараа үргэлжлүүлнэ
+    const timer = setTimeout(finish, 12000)
+    store.init().catch(() => {}).finally(() => {
+      clearTimeout(timer)
+      finish()
     })
+    return () => clearTimeout(timer)
   }, [])
 
   const handleLogin = useCallback(async (email: string, password: string): Promise<User | null> => {
