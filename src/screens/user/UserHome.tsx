@@ -158,18 +158,6 @@ export default function UserHome({ user, lessons, onSelectLesson, onLogout }: Pr
             )
           })}
         </div>
-
-        {allPassed && (
-          <div style={{ marginTop: 32, textAlign: 'center', padding: '32px', background: 'rgba(22,163,74,0.06)', border: '1px solid rgba(22,163,74,0.15)', borderRadius: 18 }}>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>🏆</div>
-            <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 24, fontWeight: 800, color: '#4ade80', margin: '0 0 8px', letterSpacing: '-0.02em' }}>
-              Сургалтыг амжилттай дуусгалаа!
-            </h3>
-            <p style={{ fontFamily: 'var(--font-sans)', fontSize: 14, color: 'rgba(241,245,249,0.5)', margin: 0 }}>
-              HR хэлтсийн ажилтан таны гэрчилгээг бэлдэж байна. Ажлын амжилт хүсье!
-            </p>
-          </div>
-        )}
       </main>
     </div>
   )
