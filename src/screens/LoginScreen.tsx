@@ -64,7 +64,6 @@ export default function LoginScreen({ onLogin }: { onLogin: (email: string, pass
               <input
                 type="email"
                 required
-                placeholder="tanii.email@mak.mn"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 style={inp}
