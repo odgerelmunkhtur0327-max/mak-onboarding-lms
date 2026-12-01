@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { store } from '../../lib/store'
+import { lessonStatus, overallProgress, averageScore } from '../../lib/progress'
 import type { Lesson, Question, QuestionType, User } from '../../types'
 
 type AdminTab = 'lessons' | 'quizzes' | 'users'
@@ -493,15 +494,9 @@ function UsersTab() {
     refresh()
   }
 
-  const totalPts = (user: User) => {
-    let s = 0, t = 0
-    for (const p of user.progress) {
-      if (p.quizAttempt) { s += p.quizAttempt.score; t += p.quizAttempt.totalPoints }
-    }
-    return t > 0 ? Math.round((s / t) * 100) : null
-  }
-
-  const completedCount = (user: User) => user.progress.filter(p => p.quizAttempt?.passed).length
+  const totalPts = (user: User) => averageScore(user, lessons)
+  const completedCount = (user: User) => overallProgress(user, lessons).passed
+  const hasLessons = lessons.length > 0
 
   return (
     <div>
@@ -521,9 +516,9 @@ function UsersTab() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 24 }}>
         {[
           { label: 'Нийт ажилтан', value: users.length, color: '#60a5fa' },
-          { label: 'Дууссан', value: users.filter(u => completedCount(u) === lessons.length).length, color: '#4ade80' },
-          { label: 'Явцтай', value: users.filter(u => completedCount(u) > 0 && completedCount(u) < lessons.length).length, color: '#fbbf24' },
-          { label: 'Эхлээгүй', value: users.filter(u => completedCount(u) === 0).length, color: 'rgba(241,245,249,0.4)' },
+          { label: 'Дууссан', value: users.filter(u => hasLessons && completedCount(u) === lessons.length).length, color: '#4ade80' },
+          { label: 'Явцтай', value: users.filter(u => overallProgress(u, lessons).started && !(hasLessons && completedCount(u) === lessons.length)).length, color: '#fbbf24' },
+          { label: 'Эхлээгүй', value: users.filter(u => !overallProgress(u, lessons).started).length, color: 'rgba(241,245,249,0.4)' },
         ].map(s => (
           <div key={s.label} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 14, padding: '16px 18px' }}>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 28, fontWeight: 900, color: s.color, lineHeight: 1, marginBottom: 6 }}>{s.value}</div>
@@ -560,13 +555,14 @@ function UsersTab() {
               <div style={{ flex: '0 0 110px', fontFamily: 'var(--font-sans)', fontSize: 12, color: 'rgba(241,245,249,0.4)' }}>{user.startDate}</div>
               <div style={{ flex: 1, display: 'flex', gap: 6 }}>
                 {lessons.map(l => {
-                  const p = user.progress.find(pr => pr.lessonId === l.id)
-                  const pass = p?.quizAttempt?.passed
-                  const color = pass ? '#4ade80' : p?.videoCompleted ? '#60a5fa' : 'rgba(255,255,255,0.1)'
-                  const label = pass ? '✓' : p?.videoCompleted ? '▶' : '·'
+                  const st = lessonStatus(user, l)
+                  const pass = st === 'passed'
+                  const going = st === 'in_progress'
+                  const color = pass ? '#4ade80' : going ? '#60a5fa' : 'rgba(255,255,255,0.1)'
+                  const label = pass ? '✓' : going ? '▶' : '·'
                   return (
                     <div key={l.id} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <div style={{ width: 26, height: 26, borderRadius: 6, background: pass ? 'rgba(22,163,74,0.15)' : p?.videoCompleted ? 'rgba(59,130,246,0.12)' : 'rgba(255,255,255,0.04)', border: `1px solid ${color}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 700, color }}>
+                      <div style={{ width: 26, height: 26, borderRadius: 6, background: pass ? 'rgba(22,163,74,0.15)' : going ? 'rgba(59,130,246,0.12)' : 'rgba(255,255,255,0.04)', border: `1px solid ${color}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-sans)', fontSize: 12, fontWeight: 700, color }}>
                         {label}
                       </div>
                     </div>
