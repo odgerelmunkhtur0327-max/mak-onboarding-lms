@@ -1,34 +1,12 @@
 import type { User, Lesson } from '../../types'
 import { store } from '../../lib/store'
+import { lessonStatus, overallProgress } from '../../lib/progress'
 
 type Props = {
   user: User
   lessons: Lesson[]
   onSelectLesson: (lesson: Lesson) => void
   onLogout: () => void
-}
-
-function lessonStatus(user: User, lesson: Lesson) {
-  const prog = user.progress.find(p => p.lessonId === lesson.id)
-  const noQuestions = lesson.questions.length === 0
-  // A lesson with no questions is complete once video requirement is satisfied
-  if (noQuestions) {
-    if (!lesson.requireFullWatch) return 'passed'
-    if (prog?.videoCompleted) return 'passed'
-    return 'pending'
-  }
-  if (!prog) return 'pending'
-  if (prog.quizAttempt?.passed) return 'passed'
-  if (prog.videoCompleted || (prog.quizAttempt && !prog.quizAttempt.passed)) return 'in_progress'
-  return 'pending'
-}
-
-function overallProgress(user: User, lessons: Lesson[]) {
-  const passed = lessons.filter(l => {
-    const p = user.progress.find(pr => pr.lessonId === l.id)
-    return p?.quizAttempt?.passed
-  }).length
-  return { passed, total: lessons.length, pct: Math.round((passed / lessons.length) * 100) }
 }
 
 const STATUS_COLORS = {
@@ -38,8 +16,7 @@ const STATUS_COLORS = {
 }
 
 export default function UserHome({ user, lessons, onSelectLesson, onLogout }: Props) {
-  const { passed, total, pct } = overallProgress(user, lessons)
-  const allPassed = passed === total
+  const { passed, total, pct, allPassed } = overallProgress(user, lessons)
 
   return (
     <div style={{ minHeight: '100vh', background: '#0f1117', display: 'flex', flexDirection: 'column' }}>
@@ -165,7 +142,7 @@ export default function UserHome({ user, lessons, onSelectLesson, onLogout }: Pr
                     {prog?.quizAttempt && (
                       <span style={{ fontFamily: 'var(--font-sans)', fontSize: 12, color: prog.quizAttempt.passed ? '#4ade80' : '#f87171', display: 'flex', alignItems: 'center', gap: 5 }}>
                         <span>{prog.quizAttempt.passed ? '✓' : '✗'}</span>
-                        Оноо: {prog.quizAttempt.score}/{prog.quizAttempt.totalPoints} ({Math.round(prog.quizAttempt.score / prog.quizAttempt.totalPoints * 100)}%)
+                        Оноо: {prog.quizAttempt.score}/{prog.quizAttempt.totalPoints} ({prog.quizAttempt.totalPoints > 0 ? Math.round(prog.quizAttempt.score / prog.quizAttempt.totalPoints * 100) : 0}%)
                       </span>
                     )}
                   </div>
