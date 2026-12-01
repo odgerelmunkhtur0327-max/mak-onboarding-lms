@@ -1,5 +1,7 @@
 {
-  "description": "This web application enables users to create and manage their own websites effortlessly, catering to individuals and businesses seeking an online presence.",
+  "title": "Шинэ ажилтны сургалт | Монголын Алт МАК ХХК",
+  "description": "Монголын Алт МАК ХХК-ийн шинэ ажилтны сургалтын систем",
+  "language": "mn",
   "robots": {
     "index": false
   },
